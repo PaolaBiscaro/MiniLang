@@ -12,14 +12,16 @@ SINGLE_CHAR_TOKENS = {
 
 KEYWORDS = {
     "int": "KW_INT",
+    "bool": "KW_BOOL",
     "print": "KW_PRINT",
     "if": "KW_IF",
     "else": "KW_ELSE",
     "while": "KW_WHILE",
     "for": "KW_FOR",
-    "bool": "KW_BOOL",
-    "TRUE": "TRUE",
-    "FALSE": "FALSE",
+    "true": "BOOL_LITERAL",
+    "false": "BOOL_LITERAL",
+    "AND": "AND",
+    "OR": "OR",
 }
 
 #Indices
@@ -118,8 +120,13 @@ def advance():
     char = source[current]
     current += 1
 
-    if char in ('\r', '\n'):
+    if char == '\r':
         line += 1
+        column = 1
+    elif char == '\n':
+        # Em CRLF, o CR anterior já avançou a linha.
+        if current < 2 or source[current - 2] != '\r':
+            line += 1
         column = 1
     else:
         column += 1

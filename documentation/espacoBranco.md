@@ -2,14 +2,14 @@
 
 ## WHITESPACE
 ### Classe e finalidade
-Reconhece e ignora (descarta) todo espaço em branco o que inclui quebras de linhas e tab.
+Valida uma sequência formada somente por espaço, tabulação, CR ou NL. O reconhecedor independente retorna `True` para uma sequência válida e `False` para uma entrada inválida.
 
 ### Descrição informal
-Identifica os espacamentos e os remove. Não é aceito strings vazias.
+Exige pelo menos um caractere de espaço em branco e verifica a entrada inteira com `fullmatch`. A função não remove espaços de um texto. A string vazia e entradas com letras, números ou operadores são rejeitadas.
 
 ### Exemplos que são aceitos
-Qualquer sequência que contenha ao menos um espaço em branco, quebra de linha o tab.
-" ", "int valor", "\n", "\t print"
+Qualquer sequência não vazia composta exclusivamente pelos caracteres permitidos.
+`" "`, `"\t"`, `"\r"`, `"\n"`, `" \t\r\n"`
 
 ### Definição matemática
 B = {espaço, tab, CR, NL}
@@ -27,15 +27,17 @@ r'[ \t\r\n]+'
 ```
 
 ### Ação futura do lexer
-Após os espaços em branco serem removidos, o analisador avança para a leitura para encontrar o próximo token.
+No lexer principal, esses caracteres são consumidos sem emitir tokens, atualizando linha e coluna. TAB avança uma coluna e CRLF conta como uma única quebra de linha. O módulo independente apenas valida o lexema e não é chamado pelo lexer principal.
 
 ### Testes e interações
 
 | Entrada | Esperado | Obtido | Categoria | Justificativa |
 | :--- | :--- | :--- | :--- | :--- |
-| int valor | IGNORED | None | Comum | Contem strings comuns |
-| \n | IGNORED | True | Fronteira | Contem somente uma quebra de linha |
-| \n \t | IGNORED | None | Fronteira | Contem uma quebra de linha e uma tabulação |
-| \n var teste | IGNORED | None | Comum | Possui outros tipos de palavras. |
-| " 1 + 1" | IGNORED | None | Comum | Mantem somente o que não pertence aos espacos em branco |
+| `"int valor"` | `False` | `False` | Inválido | Contém letras; não é um lexema de whitespace. |
+| `"\n"` | `True` | `True` | Fronteira | Contém somente uma quebra de linha. |
+| `"\n \t"` | `True` | `True` | Comum | Todos os caracteres são espaços em branco permitidos. |
+| `"\n var teste"` | `False` | `False` | Inválido | Contém palavras além dos espaços. |
+| `" 1 + 1"` | `False` | `False` | Inválido | Contém números e um operador. |
+| `""` | `False` | `False` | Fronteira | A sequência precisa ter pelo menos um caractere. |
+| `"\r\n"` | `True` | `True` | Comum | CR e NL são caracteres permitidos. |
 

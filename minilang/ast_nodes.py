@@ -78,10 +78,11 @@ def para(token, inicializacao, condicao, atualizacao, corpo):
     }
 
 
-def saida(expressao):
+def saida(expressao, token=None):
     return {
         "tipo": "Saida",
         "expressao": expressao,
+        "token": token,
     }
 
 

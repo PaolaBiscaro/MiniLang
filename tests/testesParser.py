@@ -192,7 +192,8 @@ def main():
             aprovados += 1
 
     print(f"\nResultado: {aprovados}/{len(testes)} testes aprovados.")
+    return 0 if aprovados == len(testes) else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

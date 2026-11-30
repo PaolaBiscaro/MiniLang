@@ -1,12 +1,14 @@
 int total;
 total = 10;
+bool condicao;
+condicao = true;
+
+while(condicao)
 {
-  int limite;
-  bool acima;
-  limite = 5;
-  acima = total > limite;
-  total = limite + acima;
-  total = acima;
+  total = total + 1;
+  
+  if (total == 15){
+    condicao = false;
   }
-print(acima);
-int total;
+}
+print(total);

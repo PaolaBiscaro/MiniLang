@@ -5,7 +5,7 @@
 Reconhece todo caractere que seja unicamente "(", ")", ";" 
 
 ### Descrição informal
-Identifica apenas a ocorrencia de um único caracter, e retorna a sua classificação. Não é permitido a inserção de mais caracteres parecidos sendo rejeitados.
+Identifica um único caractere e retorna sua classificação. Entradas que não correspondem a um delimitador completo retornam `None`.
 
 ### Exemplos que são aceitos
 "(", ")", ";"
@@ -29,11 +29,11 @@ Após identificar um delimitador, o lexer gera e envia o token correspondente (R
 | Entrada |  Obtido | Categoria | Justificativa |
 | :--- | :--- | :--- | :--- |
 | ( | LPAREN | Fronteira | Menor palavra possivel para a classificação LPAREN|
-| ) | LPAREN | Fronteira | Menor palavra possivel para a classificação RPAREN|
+| ) | RPAREN | Fronteira | Menor palavra possivel para a classificação RPAREN|
 | ; | SEMICOLON | Fronteira | Menor palavra possivel para a classificação SEMICOLON |
-| ;; | REJECTED | Não pertence | Não corresponde a nenhum token |
-| () | REJECTED | Não pertence | Corresponde a dois tokens simultaneamente, é uma palavra invalida por possuir dois lexemas |
-| valor; | REJECTED | Não pertence | Não corresponde a nenhum token nesse contexto |
+| ;; | None | Não pertence | Contém dois delimitadores, não um único lexema. |
+| () | None | Não pertence | Contém dois delimitadores, não um único lexema. |
+| valor; | None | Não pertence | A entrada inteira não é um delimitador. |
 
 
 ## BLOCK_DELIMITER
@@ -41,7 +41,7 @@ Após identificar um delimitador, o lexer gera e envia o token correspondente (R
 Reconhece todo caractere que seja unicamente "{", "}"
 
 ### Descrição informal
-Identifica apenas a ocorrencia de um único caracter, e retorna a sua classificação. Não é permitido a inserção de mais caracteres parecidos sendo rejeitados.
+Identifica um único caractere e retorna sua classificação. Entradas que não correspondem a um delimitador completo retornam `None`.
 
 ### Exemplos que são aceitos
 "{", "}"
@@ -66,5 +66,5 @@ Após identificar um delimitador, o lexer gera e envia o token correspondente (R
 | :--- | :--- | :--- | :--- |
 | { | LCHAVE | Fronteira | Menor palavra possivel para a classificação LCHAVE |
 | } | RCHAVE | Fronteira | Menor palavra possivel para a classificação RCHAVE |
-| {} | REJECTED | Não pertence | Corresponde a dois tokens simultaneamente, é uma palavra invalida por possuir dois lexemas |
-| function{} | REJECTED | Não pertence | Não corresponde a nenhum token nesse contexto. |
+| {} | None | Não pertence | Contém dois delimitadores, não um único lexema. |
+| function{} | None | Não pertence | A entrada inteira não é um delimitador. |

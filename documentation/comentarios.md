@@ -2,13 +2,13 @@
 
 ## LINE_COMMENT
 ### Classe e finalidade
-Reconhece e ignora (descarta) a sequência de caracteres pertencentes a um comentário de linha.
+Valida um lexema completo de comentário de linha. O reconhecedor independente retorna `True` quando aceita a entrada e `None` quando a rejeita. Ele não remove comentários de um texto nem devolve o texto restante.
 
 ### Descrição informal
-Começa com "//" e finaliza antes do  "\n", sendo que pode haver  qualquer caractere entre o inicio e o fim. A quebra de linha é devolvida para facilitar a identificacao de outros blocos de texto.
+Começa com `//` e pode conter qualquer caractere, exceto CR (`\r`) e NL (`\n`). No lexer principal, o comentário termina antes da quebra de linha ou no fim da entrada. No reconhecedor independente, a entrada inteira precisa ser somente o lexema; incluir a quebra de linha faz o `fullmatch` rejeitá-la.
 
 ### Exemplos que são aceitos
-"//comentario", "// // outro comentario", "// \n"
+`"//comentario"`, `"// // outro comentario"`, `"//"`, `"// comentário"`
 
 ### Definição matemática
 LLineComment = // C* 
@@ -25,15 +25,16 @@ r"//[^\r\n]*"
 ```
 
 ### Ação futura do lexer
-Após o comentário ser descartado, o objetivo do lexer é retornar ao laço de leitura para realizar o processamento novamente.
+No lexer principal, o comentário é consumido e descartado. A quebra de linha permanece para ser consumida pela varredura, que atualiza linha e coluna. O módulo independente usa `fullmatch` e não é chamado pelo lexer principal.
 
 ### Testes e interações
 
 | Entrada | Esperado | Obtido | Categoria | Justificativa |
 | :--- | :--- | :--- | :--- | :--- |
-| //comentario \n | IGNORED | "\n " | Comum | Tem o // seguido de alguns caracteres e por fim, finaliza com o \n |
-| // | IGNORED | "" | Fronteira | Tem somente o // sendo a menor palavra possivel|
-| // // | IGNORED | "" | Fronteira | Possui uma repeticao do // sendo ignorado tambem |
-| int valor; //comentario | IGNORED THE COMMENT | "int valor;" | Comum | Possui outro texto antes do comentario, que é retornado. |
-| //comentario \n int variavel | IGNORED THE COMMENT | "\n int variavel" | Comum | Possui outras palavras após a quebra de linha.  |
-| //\n | IGNORED | " \n" | Fronteira | Tem o // seguido do \n |
+| `"//comentario"` | `True` | `True` | Comum | A entrada inteira é um comentário sem quebra de linha. |
+| `"//"` | `True` | `True` | Fronteira | É o menor lexema de comentário válido. |
+| `"// //"` | `True` | `True` | Comum | As barras seguintes fazem parte do comentário. |
+| `"int valor; //comentario"` | `None` | `None` | Inválido | Existe código antes do comentário; a função não separa tokens. |
+| `"//comentario\nint variavel"` | `None` | `None` | Inválido | A entrada inclui uma quebra de linha e código depois dela. |
+| `"//\n"` | `None` | `None` | Fronteira | NL não pertence ao lexema do comentário. |
+| `"//\r"` | `None` | `None` | Fronteira | CR não pertence ao lexema do comentário. |

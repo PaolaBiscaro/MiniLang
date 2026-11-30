@@ -8,7 +8,7 @@ def iniciar(lista_tokens):
     global tokens, current
 
     if not lista_tokens:
-        return ValueError("A lista de tokens não pode ser vazia.")
+        raise ValueError("A lista de tokens não pode ser vazia.")
 
     tokens = lista_tokens
     current = 0
@@ -74,7 +74,7 @@ def factor():
         token = previous()
         return ast_nodes.inteiro(token)
 
-    if match(["TRUE", "FALSE"]):
+    if match(["BOOL_LITERAL"]):
         return ast_nodes.booleano(previous())
 
     if match(["IDENT"]):
@@ -113,16 +113,83 @@ def expressao_aritmetica():
     return esquerda
 
 
-def expressao():
+# def expressao():
+#     esquerda = expressao_aritmetica()
+
+#     if match([
+#         "LESS", "LESS_EQUAL", "GREATER", "GREATER_EQUAL",
+#         "EQUAL_EQUAL", "BANG_EQUAL",
+#     ]):
+#         operador = previous()
+#         direita = expressao_aritmetica()
+#         return ast_nodes.binaria(esquerda, operador, direita)
+#     return esquerda
+
+def relacional():
     esquerda = expressao_aritmetica()
 
     if match([
-        "LESS", "LESS_EQUAL", "GREATER", "GREATER_EQUAL",
-        "EQUAL_EQUAL", "BANG_EQUAL",
+        "LESS",
+        "LESS_EQUAL",
+        "GREATER",
+        "GREATER_EQUAL",
     ]):
         operador = previous()
         direita = expressao_aritmetica()
-        return ast_nodes.binaria(esquerda, operador, direita)
+
+        return ast_nodes.binaria(
+            esquerda,
+            operador,
+            direita,
+        )
+
+    return esquerda
+
+
+def igualdade():
+    esquerda = relacional()
+
+    if match(["EQUAL_EQUAL", "BANG_EQUAL"]):
+        operador = previous()
+        direita = relacional()
+
+        return ast_nodes.binaria(
+            esquerda,
+            operador,
+            direita,
+        )
+
+    return esquerda
+
+
+def conjuncao():
+    esquerda = igualdade()
+
+    while match(["AND"]):
+        operador = previous()
+        direita = igualdade()
+
+        esquerda = ast_nodes.binaria(
+            esquerda,
+            operador,
+            direita,
+        )
+
+    return esquerda
+
+
+def expressao():
+    esquerda = conjuncao()
+
+    while match(["OR"]):
+        operador = previous()
+        direita = conjuncao()
+
+        esquerda = ast_nodes.binaria(
+            esquerda,
+            operador,
+            direita,
+        )
 
     return esquerda
 
@@ -143,13 +210,13 @@ def declaracao(tipo):
     return ast_nodes.declaracao(identificador, tipo_token)
 
 def saida():
-    expect("KW_PRINT")
+    token = expect("KW_PRINT")
     expect("LPAREN")
     expressao_saida = expressao()
     expect("RPAREN")
     expect("SEMICOLON")
 
-    return ast_nodes.saida(expressao_saida)
+    return ast_nodes.saida(expressao_saida, token)
 
 
 def item():
