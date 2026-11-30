@@ -306,48 +306,6 @@ python -B tests/testesIntegracao.py
 
 O parâmetro `-B` evita a criação de arquivos de cache Python. Os testes de integração que precisam salvar arquivos usam uma pasta temporária.
 
-### Variações para conferir erros
-
-Faça apenas uma alteração por vez em uma cópia do exemplo válido:
-
-| Alteração | Fase que deve rejeitar | Resultado esperado |
-| --- | --- | --- |
-| Trocar `total = 2 + 3 * 4;` por `total = 2 + ;` | Sintática | O parser encontra `;` onde deveria existir uma expressão e informa a posição. |
-| Trocar `if (ativo) {` por `if (1) {` | Semântica | A condição do `if` exige `bool`, mas recebeu `int`. |
-| Trocar `ativo = total == 14;` por `ativo = total;` | Semântica | A atribuição exige `bool`, mas a expressão tem tipo `int`. |
-| Trocar o último `print(total);` por `print(desconhecida);` | Semântica | O identificador `desconhecida` não foi declarado. |
-| Trocar `bool total;` dentro do bloco por `int total;` | Semântica | A atribuição local `total = true;` passa a ter tipos incompatíveis. |
-
-Nas variações semânticas, o parser deve aceitar a estrutura antes de o semântico apontar o problema. Em qualquer erro de compilação, a execução integrada deve parar sem executar a VM, mesmo que exista bytecode de uma compilação anterior.
-
-## Pendências para a entrega
-
-Esta lista registra o que ainda precisa ser concluído. Os exemplos escritos neste README não substituem a entrega dos arquivos de teste separados.
-
-### Prioridade alta: entregáveis obrigatórios
-
-- [ ] Registrar as contribuições individuais dos integrantes, indicando quais partes cada pessoa desenvolveu, revisou ou testou.
-- [ ] Detalhar o reaproveitamento das atividades anteriores: quais arquivos foram mantidos, quais foram estendidos e quais etapas foram implementadas para o trabalho final.
-- [ ] Escrever a retrospectiva do desenvolvimento, com decisões, dificuldades encontradas e possíveis melhorias.
-- [x] Adicionar 31 arquivos MiniLang válidos, inválidos e de fronteira em `arquivo-txt`, com resultados esperados em `casos_teste.json` e execução automática na suíte de integração.
-- [x] Disponibilizar a listagem de tokens no fluxo de inspeção. `main.py` imprime categoria, lexema, linha e coluna em `stderr`, incluindo `EOF`.
-- [x] Salvar evidências de uma mesma compilação válida em `arquivo-txt/evidencias_programa.txt`, identificando o fonte e o bytecode correspondentes e registrando tokens, AST, símbolos, tipos, RI e saída da VM.
-
-### Prioridade média: testes e documentação
-
-- [x] Complementar os diagnósticos na integração com posições e causas esperadas e categorias semânticas, além de verificar bloqueio de bytecode antigo nas três fases e execução da compilação atual.
-- [x] Corrigir a documentação dos reconhecedores de delimitadores, espaços em branco e comentários, alinhando os exemplos e retornos ao comportamento das funções.
-- [x] Atualizar a seção **Executando o projeto** com o fluxo de bytecode e VM e a saída correta do exemplo padrão: `15`.
-
-### Estado verificado e ambiente
-
-A revisão e os testes foram executados em Windows com Python 3.12.14, usando apenas a biblioteca padrão. Esse é o ambiente validado, não uma declaração de versão mínima suportada.
-
-O compilador, a RI estruturada, o bytecode serializado e a VM independente já estão implementados. O bytecode de exemplo está em `arquivo-txt/programa.bc`, e as evidências da compilação correspondente estão em `arquivo-txt/evidencias_programa.txt`.
-
-O projeto mantém `for` como palavra reservada da extensão de laço: ele não pode ser usado como nome de variável. A gramática obrigatória do trabalho usa `while`; a extensão `for` deve ser apresentada como funcionalidade adicional.
-
-
 
 ## Entrega anterior — Analisador Sintatico
 
