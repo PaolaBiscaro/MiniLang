@@ -37,16 +37,16 @@ def validar(bytecode):
     mapa_origem = bytecode.get("mapa_origem")
 
     if not isinstance(instrucoes, list) or not instrucoes:
-        raise ValueError("O bytecode precisa conter instruções, inclusive HALT.")
+        raise ValueError("O bytecode precisa conter instruções, inclusive HALT")
     
     if not isinstance(tipos_memoria, list):
-        raise ValueError("tipos_memoria deve ser uma lista.")
+        raise ValueError("tipos_memoria deve ser uma lista")
     
     if any(tipo not in ("int", "bool") for tipo in tipos_memoria):
-        raise ValueError("Os tipos da memória devem ser int ou bool.")
+        raise ValueError("Os tipos da memória devem ser int ou bool")
     
     if not isinstance(mapa_origem, list) or len(mapa_origem) != len(instrucoes):
-        raise ValueError("mapa_origem deve ter uma entrada por instrução.")
+        raise ValueError("mapa_origem deve ter uma entrada por instrução")
 
     for origem in mapa_origem:
         if origem is None:
